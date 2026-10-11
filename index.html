@@ -2643,4 +2643,60 @@
 
 
 <a class="back-toc" href="#toc">📖 回目录</a>
+<!-- 页脚统计：本站访问次数 + 独立访客（后端 counter.fly2ai.top，自建；服务不可用时静默隐藏） -->
+<script>
+(function () {
+  "use strict";
+  var SITE = "ailife";
+  var API = "https://counter.fly2ai.top";
+  var mounted = false;
+
+  function fmt(n) { return (n || 0).toLocaleString("zh-CN"); }
+
+  function slot() {
+    var h = document.querySelector(".copyright");
+    if (!h) return null;
+    var el = h.querySelector(".shelf-counter-stats");
+    if (el) return el;
+    el = document.createElement("div");
+    el.className = "shelf-counter-stats";
+    el.style.cssText = "margin-top:.6rem;font-size:.78rem;line-height:1.6;opacity:.8";
+    el.hidden = true;
+    h.appendChild(el);
+    return el;
+  }
+
+  function render(data) {
+    var el = slot();
+    if (!el || !data) return;
+    el.textContent = "👁 本站访问 " + fmt(data.views) + " 次 · 独立访客 " + fmt(data.visitors) + " 人";
+    el.hidden = false;
+  }
+
+  function mount() {
+    if (mounted) return;
+    mounted = true;
+    slot();
+    try {
+      fetch(API + "/api/hit", {
+        method: "POST",
+        body: JSON.stringify({
+          site: SITE,
+          path: location.pathname,
+          lang: (navigator.language || "").slice(0, 8),
+          screen: window.innerWidth + "x" + window.innerHeight
+        }),
+        keepalive: true,
+        mode: "cors"
+      }).then(function (r) { return r.ok ? r.json() : null; }).then(render).catch(function () {});
+    } catch (e) { /* 统计失败不影响阅读 */ }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
+</script>
 </body></html>
